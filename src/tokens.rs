@@ -36,7 +36,7 @@ impl Tokens {
         }
         Ok(Self {
             types: section(root, "types")?,
-            footer_types: section(root, "footerTypes")?,
+            footer_types: footer_section(root)?,
         })
     }
 
@@ -75,9 +75,77 @@ fn section(root: &Map<String, Value>, key: &str) -> Result<Vec<Token>, String> {
         .collect()
 }
 
+/// Footer types come either as an object keyed by name (the built-in form) or
+/// as an array of `{ "name", "description" }` objects, as the bundled schema allows.
+fn footer_section(root: &Map<String, Value>) -> Result<Vec<Token>, String> {
+    let Some(Value::Array(items)) = root.get("footerTypes") else {
+        return section(root, "footerTypes");
+    };
+    items
+        .iter()
+        .map(|item| -> Result<Token, String> {
+            let item = item
+                .as_object()
+                .ok_or("each \"footerTypes\" entry must be an object")?;
+            let name = item
+                .get("name")
+                .and_then(Value::as_str)
+                .ok_or("each \"footerTypes\" entry needs a \"name\"")?;
+            let description = item
+                .get("description")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .replace("<br>", " ");
+            Ok(Token {
+                name: name.to_string(),
+                description,
+                scopes: Vec::new(),
+            })
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const BUNDLED_SCHEMA: &str = include_str!("../defaults/conventionalcommit.schema.json");
+
+    #[test]
+    fn array_form_footers_keep_the_configured_types() {
+        let json = r#"{"types":{"feat":{}},"footerTypes":[{"name":"Refs","description":"Issue reference"}]}"#;
+        let tokens = Tokens::parse(json).unwrap();
+        assert_eq!(tokens.types.len(), 1);
+        assert_eq!(tokens.types[0].name, "feat");
+        assert_eq!(tokens.footer_types.len(), 1);
+        assert_eq!(tokens.footer_types[0].name, "Refs");
+        assert_eq!(tokens.footer_types[0].description, "Issue reference");
+    }
+
+    #[test]
+    fn array_form_matches_the_bundled_schema() {
+        // The schema must still declare the array form this parser accepts.
+        let schema: Value = serde_json::from_str(BUNDLED_SCHEMA).unwrap();
+        let variants = schema["properties"]["footerTypes"]["anyOf"].as_array().unwrap();
+        let array = variants
+            .iter()
+            .find(|v| v["type"] == "array")
+            .expect("schema declares the array form");
+        let item = &array["items"];
+        assert!(item["required"].as_array().unwrap().contains(&Value::from("name")));
+        assert!(item["properties"]["description"]["type"] == "string");
+
+        let json = r#"{"types":{"fix":{}},"footerTypes":[{"name":"Closes"},{"name":"Refs","description":"Ref"}]}"#;
+        let tokens = Tokens::parse(json).unwrap();
+        let names: Vec<&str> = tokens.footer_types.iter().map(|t| t.name.as_str()).collect();
+        assert_eq!(names, ["Closes", "Refs"]);
+    }
+
+    #[test]
+    fn array_footers_need_a_name() {
+        assert!(Tokens::parse(r#"{"footerTypes":[{"description":"x"}]}"#).is_err());
+        assert!(Tokens::parse(r#"{"footerTypes":["Refs"]}"#).is_err());
+    }
 
     #[test]
     fn builtin_tokens_keep_the_file_order_and_scopes() {

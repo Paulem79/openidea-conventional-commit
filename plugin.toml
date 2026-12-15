@@ -1,11 +1,11 @@
 id = "paulem.conventional-commit"
 name = "Conventional Commit"
-version = "1.0.0"
+version = "1.0.1"
 description = "Conventional Commits for OpenIDEA's commit tool: a guided message builder (type, scope, subject, breaking change, body, footer), a before-commit format check, a one-click fix, and project-level custom tokens. OpenIDEA port of idea-conventional-commit."
 authors = ["Paulem"]
 homepage = "https://github.com/Paulem79/openidea-conventional-commit"
 license = "MIT"
-change-notes = "1.0.0 — Initial release: OpenIDEA port of lppedd's idea-conventional-commit. Guided message builder in the commit message toolbar, before-commit format check, fix command, and conventionalcommit.json custom types, scopes and footers."
+change-notes = "1.0.1 — Accept the array form of footerTypes from the bundled schema, and ship the OpenIDEA SDK Apache-2.0 license and NOTICE. 1.0.0 — Initial release: OpenIDEA port of lppedd's idea-conventional-commit (format check, guided builder, fix command, custom tokens)."
 categories = ["vcs"]
 icon = "icons/conventional-commit.svg"
 icon-dark = "icons/conventional-commit_dark.svg"

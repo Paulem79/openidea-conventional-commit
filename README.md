@@ -82,4 +82,5 @@ The plugin starts no process and makes no network request.
 
 - Original plugin: [lppedd/idea-conventional-commit](https://github.com/lppedd/idea-conventional-commit), MIT License, Copyright (c) 2019 Edoardo Luppi.
 - Built-in tokens (`defaults/`) come from that project, under the same licence.
+- The compiled plugin includes the OpenIDEA plugin SDK (`openidea-plugin`, Apache License 2.0). Its full licence and attribution notices are in [LICENSE](LICENSE) and [NOTICE](NOTICE).
 - This port is MIT licensed, see [LICENSE](LICENSE).
