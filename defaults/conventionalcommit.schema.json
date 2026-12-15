@@ -1,0 +1,131 @@
+{
+  "title": "Default commit types, scopes, and footer types",
+  "type": "object",
+  "required": [
+    "types"
+  ],
+  "properties": {
+    "types": {
+      "type": "object",
+      "description": "Commit types with their optionally associated scopes",
+      "patternProperties": {
+        "^[^\\p{Sc}\\p{Sk}\\p{Sm}\\p{Po}\\p{Ps}\\p{Pe}\\p{Pi}\\p{Pf}\\p{Cc}\\p{Co}\\p{Cn}\\p{Z}]+$": {
+          "$ref": "#/definitions/commitType"
+        }
+      },
+      "additionalProperties": false
+    },
+    "commonScopes": {
+      "type": "object",
+      "description": "Commit scopes available for every commit type",
+      "patternProperties": {
+        "^[^\\p{Ps}\\p{Pe}\\p{Pi}\\p{Pf}\\p{Cc}\\p{Co}\\p{Cn}\\p{Z}]+$": {
+          "$ref": "#/definitions/commitScope"
+        }
+      },
+      "additionalProperties": false
+    },
+    "footerTypes": {
+      "anyOf": [
+        {
+          "type": "object",
+          "description": "Commit footer types with their optionally associated values",
+          "patternProperties": {
+            "^(BREAKING[- ]CHANGE|[^\\p{Sc}\\p{Sk}\\p{Sm}\\p{Po}\\p{Ps}\\p{Pe}\\p{Pi}\\p{Pf}\\p{Cc}\\p{Co}\\p{Cn}\\p{Z}]+)$": {
+              "$ref": "#/definitions/commitFooterType"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "array",
+          "description": "Commit footer types",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "The name of the commit footer type",
+                "pattern": "^(BREAKING[- ]CHANGE|[^\\p{Sc}\\p{Sk}\\p{Sm}\\p{Po}\\p{Ps}\\p{Pe}\\p{Pi}\\p{Pf}\\p{Cc}\\p{Co}\\p{Cn}\\p{Z}]+)$"
+              },
+              "description": {
+                "type": "string",
+                "description": "The short description for the commit footer type"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "definitions": {
+    "commitType": {
+      "type": "object",
+      "description": "The name of the commit type",
+      "properties": {
+        "description": {
+          "type": "string",
+          "description": "The short description of the commit type"
+        },
+        "scopes": {
+          "type": "object",
+          "description": "The commit scopes associated to this specific commit type",
+          "patternProperties": {
+            "^[^\\p{Ps}\\p{Pe}\\p{Pi}\\p{Pf}\\p{Cc}\\p{Co}\\p{Cn}\\p{Z}]+$": {
+              "$ref": "#/definitions/commitScope"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "commitScope": {
+      "type": "object",
+      "description": "The name of the commit scope",
+      "properties": {
+        "description": {
+          "type": "string",
+          "description": "The short description of the commit scope"
+        }
+      },
+      "additionalProperties": false
+    },
+    "commitFooterType": {
+      "type": "object",
+      "description": "The name of the commit footer type",
+      "properties": {
+        "description": {
+          "type": "string",
+          "description": "The short description of the commit footer type"
+        },
+        "values": {
+          "type": "object",
+          "description": "The values associated to this specific commit footer type",
+          "patternProperties": {
+            "^\\S.*$": {
+              "$ref": "#/definitions/commitFooterValue"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "commitFooterValue": {
+      "type": "object",
+      "description": "The commit footer value",
+      "properties": {
+        "description": {
+          "type": "string",
+          "description": "The short description of the commit footer value"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

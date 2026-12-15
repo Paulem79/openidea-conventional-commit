@@ -1,0 +1,53 @@
+id = "paulem.conventional-commit"
+name = "Conventional Commit"
+version = "1.0.0"
+description = "Conventional Commits for OpenIDEA's commit tool: a guided message builder (type, scope, subject, breaking change, body, footer), a before-commit format check, a one-click fix, and project-level custom tokens. OpenIDEA port of idea-conventional-commit."
+authors = ["Paulem"]
+homepage = "https://github.com/Paulem79/openidea-conventional-commit"
+license = "MIT"
+change-notes = "1.0.0 — Initial release: OpenIDEA port of lppedd's idea-conventional-commit. Guided message builder in the commit message toolbar, before-commit format check, fix command, and conventionalcommit.json custom types, scopes and footers."
+categories = ["vcs"]
+icon = "icons/conventional-commit.svg"
+icon-dark = "icons/conventional-commit_dark.svg"
+engines.openidea = "^1.22"
+wasm = "dist/plugin.wasm"
+
+[capabilities]
+required = ["project.read", "vcs.read", "vcs.write"]
+
+[capabilities.reasons]
+"project.read" = "Reads conventionalcommit.json at the project root, when present, to load custom commit types, scopes and footers."
+"vcs.read" = "Reads the commit being prepared, to check its message before committing and to pre-fill the builder."
+"vcs.write" = "Replaces the commit message with the message the builder composed or the fix command normalised."
+
+[[contributes.commitChecks]]
+id = "format"
+title = "Conventional Commit: message format"
+
+[[contributes.commands]]
+id = "compose"
+title = "Conventional Commit: Compose Message..."
+category = "Conventional Commit"
+icon = "icons/conventional-commit.svg"
+
+[[contributes.commands]]
+id = "fix"
+title = "Conventional Commit: Fix Message Format"
+category = "Conventional Commit"
+icon = "icons/conventional-commit.svg"
+
+[[contributes.menus]]
+menu = "commit.message"
+command = "compose"
+
+[[contributes.menus]]
+menu = "commit.message"
+command = "fix"
+
+[[contributes.menus]]
+menu = "tools"
+command = "compose"
+
+[[contributes.menus]]
+menu = "tools"
+command = "fix"
